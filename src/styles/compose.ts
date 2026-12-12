@@ -10,6 +10,7 @@
  * proves the current definition insufficient without committing consumers to
  * its lifecycle.
  */
+import type { lighting } from "../lighting";
 import type { Palette } from "../color";
 import { capsulePath, superellipse } from "../shape";
 import type { Traits } from "../traits";
@@ -105,7 +106,7 @@ export function compose(bands: Band[], fit: Fit) {
     };
   }
 
-  function render(l: ReturnType<typeof layout>, p: Palette, mo?: boolean): string {
+  function render(l: ReturnType<typeof layout>, p: Palette, paint: ReturnType<typeof lighting>, mo?: boolean): string {
     const r2 = (v: number) => Math.round(v * 100) / 100;
     // Capsule, not superellipse — bloub's own measured eye shape (see
     // `capsulePath` in `../shape`), positioned the same way `superellipse`
@@ -120,7 +121,7 @@ export function compose(bands: Band[], fit: Fit) {
         : path;
     };
     const body =
-      `<g fill="${p.head}">` +
+      `<g fill="${paint.fill}">${paint.defs}` +
       l.petals.map(d => `<circle cx="${r2(d.cx)}" cy="${r2(d.cy)}" r="${r2(d.r)}"/>`).join("") +
       l.extra.map(d => `<path d="${d}"/>`).join("") +
       `<path d="${l.draw ? l.draw(l.body) : superellipse(l.body)}"/>` +

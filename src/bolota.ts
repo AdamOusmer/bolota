@@ -28,7 +28,7 @@ export const bolota = /* @__PURE__ */ makeBolota(style);
  * animating, the pose is custom properties on the same element the timing goes
  * on, not geometry. `poseVars` returns nothing at all for `"idle"`.
  */
-const motion = (mode: Animate, e?: Expression) => (t: Traits, p: Palette) => {
+const motion = (mode: Animate, e?: Expression) => (t: Traits, p: Palette, fill: string) => {
   // `vars` is also how we know whether to set `mo-expr`: an expression that
   // moves nothing emits nothing, so an empty object *is* idle. That keeps the
   // class in step with the pose without a second notion of "is this idle".
@@ -55,7 +55,7 @@ const motion = (mode: Animate, e?: Expression) => (t: Traits, p: Palette) => {
       // Cost is ~30 B per animated bolota. It buys the tint being a plain
       // `transition: fill` in both directions instead of a custom property that
       // disappears mid-morph on the way out.
-      "--mo-head": c.head!,
+      "--mo-head": e?.tint ? c.head! : fill,
       "--mo-eye": c.eye!,
       ...pose,
     },

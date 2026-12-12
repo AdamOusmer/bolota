@@ -346,6 +346,7 @@ bolota(name, {
   background: "circle", // true | false | "square" | "circle" | "squircle"
   hue: 210,             // lock the hue in degrees, so the name drives shape only
   tone: 0.8,            // lock the tone as a 0-1 position in the swatch set
+  plain: false,         // true keeps the solid fill for small logos and drawings
   palette: myPalette,   // or override palette entries outright
   traits: { shape: 0.95, "eye.ratio": 0.1 }, // raw 0-1 trait positions
   normalize: true,      // NFC + trim + lowercase the seed first (default true)
@@ -355,6 +356,11 @@ bolota(name, {
   expression: happy,
 });
 ```
+
+Bolota shades six-digit hex body colors by default. Use `{ plain: true }`
+for a small logo or drawing that needs a solid fill. Pass the same options
+to `parts()` and `mountEngine()` when animating server-rendered artwork.
+CSS colors such as `currentColor` pass through unchanged.
 
 `traits` is the raw seam: every key is a 0 to 1 position into the same band
 table the hash indexes, clamped rather than trusted, so a bad value renders a

@@ -27,7 +27,7 @@ test("the fourth roster renders the recorded markup", () => {
   const now = Object.fromEntries(
     Object.entries(POSES).map(([name, e]) => [
       name,
-      hash(SEEDS.slice(0, 12).map((s) => bolota(s, { expression: e })).join("\n")),
+      hash(SEEDS.slice(0, 12).map((s) => bolota(s, { expression: e, plain: true })).join("\n")),
     ]),
   );
   expect(now).toEqual(PINNED);
