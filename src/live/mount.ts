@@ -141,6 +141,7 @@ export function mountLive(svg: SVGSVGElement, name: string, opts: LiveOptions = 
   let bob!: Element;
   let figure!: SVGGElement;
   let bodyG!: Element;
+  let restingFill: string;
   let kids: Element[] = [];
   let actG!: SVGGElement;
   let eyesG!: Element;
@@ -477,7 +478,12 @@ export function mountLive(svg: SVGSVGElement, name: string, opts: LiveOptions = 
       const cls = el.getAttribute("class");
       if (cls && /\bmo-expr\b/.test(cls)) el.setAttribute("class", cls.replace(/\s*\bmo-expr\b/, ""));
     }
-    svg.style.setProperty("--mo-head", palette.head!);
+    bob = breathe.firstElementChild!;
+    kids = Array.from(bob.children);
+    bodyG = kids[0]!;
+    snapshot(bodyG, ["fill"]);
+    restingFill = bodyG.getAttribute("fill") ?? palette.head!;
+    svg.style.setProperty("--mo-head", restingFill);
     svg.style.setProperty("--mo-eye", palette.eye!);
     if (!svg.hasAttribute("viewBox")) svg.setAttribute("viewBox", "0 0 100 100");
     svg.setAttribute("overflow", "visible");
@@ -517,7 +523,6 @@ export function mountLive(svg: SVGSVGElement, name: string, opts: LiveOptions = 
     });
     rects.forEach((rect, i) => writeRig(rect, i, { ...L.eyes[i]!, a: 1, b: 0, c: 0, d: 1 }));
 
-    bob = breathe.firstElementChild!;
     snapshot(bob, ["transform"]);
     if (hoverMode && !reduced) {
       const aim = (to: number) => (ev: Event) => {
@@ -536,9 +541,6 @@ export function mountLive(svg: SVGSVGElement, name: string, opts: LiveOptions = 
         host.removeEventListener("pointerleave", leave);
       });
     }
-    kids = Array.from(bob.children);
-    bodyG = kids[0]!;
-    snapshot(bodyG, ["fill"]);
     snapshot(eyesG, ["fill"]);
     figure = mk("g");
     figure.setAttribute("data-mo-figure", "");
@@ -987,9 +989,10 @@ export function mountLive(svg: SVGSVGElement, name: string, opts: LiveOptions = 
     shakeAt = clock;
     exprUntil = instant ? 0 : clock + EXPRESSION_MORPH;
     shakeCurve = e ? MORPH_IN : MORPH_OUT;
-    put(svg, "--mo-head", tint.head!);
+    const fill = e?.tint ? tint.head! : restingFill;
+    put(svg, "--mo-head", fill);
     put(svg, "--mo-eye", tint.eye!);
-    put(bodyG, "fill", tint.head!);
+    put(bodyG, "fill", fill);
     put(eyesG, "fill", tint.eye!);
     if (reduced) still();
     else if (instant) {

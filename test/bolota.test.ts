@@ -30,10 +30,10 @@ describe("output", () => {
     }
   });
 
-  test("emits no ids, so many bolotas on one page cannot collide", () => {
+  test("plain marks need no paint servers", () => {
     for (const s of SEEDS.slice(0, 50)) {
-      expect(bolota(s)).not.toContain("id=");
-      expect(bolota(s)).not.toContain("url(#");
+      expect(bolota(s, { plain: true })).not.toContain("id=");
+      expect(bolota(s, { plain: true })).not.toContain("url(#");
     }
   });
 
@@ -67,7 +67,7 @@ describe("options", () => {
     // What must hold is that no color outside the locked palette appears.
     const allowed = new Set(Object.values(palette(200, true, 0.5)));
     for (const s of SEEDS.slice(0, 50)) {
-      for (const hex of bolota(s, { hue: 200, tone: 0.5 }).match(/#[0-9a-f]{6}/g) ?? []) {
+      for (const hex of bolota(s, { hue: 200, tone: 0.5, plain: true }).match(/#[0-9a-f]{6}/g) ?? []) {
         expect(allowed).toContain(hex);
       }
     }

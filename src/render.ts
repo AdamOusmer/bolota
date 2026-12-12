@@ -4,6 +4,7 @@
 import type { Animate } from "./animate";
 import { palette as buildPalette, type Palette } from "./color";
 import type { Expression, Posable } from "./expression";
+import { lighting } from "./lighting";
 import { superellipse } from "./shape";
 import { traits, type TraitOverrides, type Traits } from "./traits";
 
@@ -14,6 +15,8 @@ export interface BolotaOptions {
   background?: boolean | "square" | "circle" | "squircle";
   /** Overrides specific palette entries. Overridden colors bypass the contrast guarantee. */
   palette?: Palette;
+  /** Keep the original solid body fill for small marks and line art. */
+  plain?: boolean;
   /** Locks the hue in degrees, so the name drives shape only. */
   hue?: number;
   /** Locks the tone as a 0–1 position in the swatch set. */
@@ -101,7 +104,7 @@ export interface Style<L> {
    * class inside this string is a class inside `dangerouslySetInnerHTML`. See
    * `makeParts`.
    */
-  render(l: L, p: Palette, mo?: boolean): string;
+  render(l: L, p: Palette, paint: ReturnType<typeof lighting>, mo?: boolean): string;
   background: boolean | "square" | "circle" | "squircle";
 }
 
@@ -221,7 +224,7 @@ export interface Motion {
  * expression value — the same indirection that keeps `animate.ts` out of static
  * bundles.
  */
-export type MotionFactory = (t: Traits, p: Palette) => Motion;
+export type MotionFactory = (t: Traits, p: Palette, fill: string) => Motion;
 
 /** Binds one package major's frozen style into `bolota(name, opts)`. */
 export function makeBolota<L>(style: Style<L>) {
@@ -236,7 +239,7 @@ export function makeBolota<L>(style: Style<L>) {
     const body =
       label(opts) +
       plate(backdrop(style, opts, p)) +
-      wrap(style.render(pose.l, p), pose.wrap);
+      wrap(style.render(pose.l, p, lighting(p.head!, opts.plain)), pose.wrap);
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"${dim}>${body}</svg>`;
   };
 }
@@ -271,7 +274,8 @@ export function makeParts<L>(style: Style<L>) {
     motion?: MotionFactory,
   ) => {
     const { t, palette: p } = resolve(name, opts);
-    const mo = motion?.(t, p);
+    const paint = lighting(p.head!, opts.plain);
+    const mo = motion?.(t, p, paint.fill);
     const pose = posed(style.layout(t), opts, mo);
 
     return {
@@ -279,7 +283,7 @@ export function makeParts<L>(style: Style<L>) {
       cls: mo?.cls,
       bg: backdrop(style, opts, p),
       /** Everything below the root `<g>`. Free of both of the above. */
-      inner: wrap(style.render(pose.l, p, !!mo), pose.wrap),
+      inner: wrap(style.render(pose.l, p, paint, !!mo), pose.wrap),
       vars: mo?.vars,
     };
   };

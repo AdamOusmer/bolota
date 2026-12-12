@@ -10,6 +10,13 @@ as important. Releases that move it say so first.
 The mapping is frozen per **generation**. bolota renders gen2, and a
 generation change ships as a major, never as a patch.
 
+## 0.4.0
+
+Body colors now use a gradient by default. Seeds keep their original shape,
+eyes and base palette. Pass `{ plain: true }` to keep the previous solid SVG
+output for icons and drawings. Use the same option for the static render and
+the live engine. Non-hex paint values pass through unchanged.
+
 ## 0.3.0
 
 No face changes. The live engine takes open-bot-avatar's motion (MIT, see

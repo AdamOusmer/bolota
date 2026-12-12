@@ -36,7 +36,7 @@ const PINNED_BODY: Record<string, string> = {
 describe("body geometry is byte-stable vs. this fork's pre-eye-rework commit", () => {
   for (const [seed, expected] of Object.entries(PINNED_BODY)) {
     test(`"${seed}"`, () => {
-      const svg = bolota(seed, { background: false });
+      const svg = bolota(seed, { background: false, plain: true });
       expect(bodyGroup(svg)).toBe(expected);
     });
   }

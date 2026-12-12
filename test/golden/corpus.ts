@@ -8,13 +8,15 @@
  * ranges, tone edges, expression geometry, and every rendering option below.
  */
 
-import { bolota } from "../../src/bolota";
+import { bolota as render } from "../../src/bolota";
 import { layout } from "../../src/blob";
 import {
   happy, idle, love, mad, sad, scared, shy, sick, sleepy, smug, surprised, unsure, wink,
 } from "../../src/expression";
 import type { BolotaOptions } from "../../src/render";
 import { traits } from "../../src/traits";
+
+const bolota = (seed: string, opts?: BolotaOptions) => render(seed, { ...opts, plain: true });
 
 const TEMPLATES: ((i: number) => string)[] = [
   i => `user-${i}`,

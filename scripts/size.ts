@@ -84,7 +84,8 @@ const ENTRIES: {
     // every silhouette draws the same eye outline (see `color.ts`/`RAMP` and
     // `styles/compose.ts`'s `eye` for the rest of that change).
     name: "blob only",
-    budget: 4550,
+    // Native body gradients add up to 460 B to the five renderer entries.
+    budget: 5010,
     external: [] as string[],
     source: `import { bolota } from "../../src/blob";
              globalThis.x = bolota(String(globalThis.seed));`,
@@ -94,7 +95,7 @@ const ENTRIES: {
     // colour and trait utilities, which a consumer who only renders never touches.
     // Raised from 4400 alongside "blob only" above — same capsule-eye cost.
     name: "barrel",
-    budget: 4540,
+    budget: 5000,
     external: [],
     source: `import { bolota } from "../../src/index";
              globalThis.x = bolota(String(globalThis.seed));`,
@@ -102,7 +103,7 @@ const ENTRIES: {
   {
     // Raised from 4490 alongside "blob only" above — same capsule-eye cost.
     name: "uri",
-    budget: 4630,
+    budget: 5090,
     external: [],
     source: `import { bolotaUri } from "../../src/uri";
              globalThis.x = bolotaUri(String(globalThis.seed));`,
@@ -115,7 +116,7 @@ const ENTRIES: {
     // paid once) and +36 B for each one after it. Importing all three is 4098.
     // Raised from 4740 alongside "blob only" above — same capsule-eye cost.
     name: "blob + happy",
-    budget: 4870,
+    budget: 5330,
     external: [],
     source: `import { bolota } from "../../src/blob";
              import { happy } from "../../src/expression";
@@ -129,7 +130,7 @@ const ENTRIES: {
     // `curious` +52, `proud` +45. Budget is `blob + happy`'s plus the 80 B a
     // pose is allowed. `curious` is the row because it is the heaviest.
     name: "blob + happy + curious",
-    budget: 4950,
+    budget: 5410,
     external: [],
     source: `import { bolota } from "../../src/blob";
              import { curious, happy } from "../../src/expression";
@@ -299,7 +300,8 @@ const ENTRIES: {
     // as `import *` because every underscore export is held by decor.js. Budget
     // is that plus the ~270 B CI's bun 1.3.10 has measured over local, plus 100 B.
     name: "engine",
-    budget: 24200,
+    // Includes native gradients and restoration after expression tints.
+    budget: 24700,
     external: ["*/decor.js"],
     source: `import * as engine from "../../src/engine";
              globalThis.x = engine;`,
