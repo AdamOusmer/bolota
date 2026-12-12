@@ -442,6 +442,16 @@ export function mountLive(svg: SVGSVGElement, name: string, opts: LiveOptions = 
     return breathe;
   }
 
+  function adoptBody(): void {
+    bob = breathe.firstElementChild!;
+    kids = Array.from(bob.children);
+    bodyG = kids[0]!;
+    snapshot(bodyG, ["fill"]);
+    restingFill = bodyG.getAttribute("fill") ?? palette.head!;
+    svg.style.setProperty("--mo-head", restingFill);
+    svg.style.setProperty("--mo-eye", palette.eye!);
+  }
+
   function build(): void {
     if (built) return;
     built = true;
@@ -478,13 +488,7 @@ export function mountLive(svg: SVGSVGElement, name: string, opts: LiveOptions = 
       const cls = el.getAttribute("class");
       if (cls && /\bmo-expr\b/.test(cls)) el.setAttribute("class", cls.replace(/\s*\bmo-expr\b/, ""));
     }
-    bob = breathe.firstElementChild!;
-    kids = Array.from(bob.children);
-    bodyG = kids[0]!;
-    snapshot(bodyG, ["fill"]);
-    restingFill = bodyG.getAttribute("fill") ?? palette.head!;
-    svg.style.setProperty("--mo-head", restingFill);
-    svg.style.setProperty("--mo-eye", palette.eye!);
+    adoptBody();
     if (!svg.hasAttribute("viewBox")) svg.setAttribute("viewBox", "0 0 100 100");
     svg.setAttribute("overflow", "visible");
     // The stylesheet's own idle (saccade, bob, its blink) stands down for good
@@ -972,11 +976,20 @@ export function mountLive(svg: SVGSVGElement, name: string, opts: LiveOptions = 
     onGeom();
   }
 
+  function paintExpression(e: Expression | null): void {
+    const tint = e?.tint?.(palette, e.p);
+    const fill = tint?.head ?? restingFill;
+    const eye = tint?.eye ?? palette.eye!;
+    put(svg, "--mo-head", fill);
+    put(svg, "--mo-eye", eye);
+    put(bodyG, "fill", fill);
+    put(eyesG, "fill", eye);
+  }
+
   function express(next: string | null, instant = false): void {
     if (next !== null && !has(ALIASES, next) && !resolveExpression(next)) return;
     const e: Expression | null = next === null ? null : resolveExpression(next);
     exprPose = e?.p ?? null;
-    const tint = (e?.tint && e.tint(palette, e.p)) || palette;
     build();
     put(svg, "--mo-bdy", e && e.p.bdy ? String(e.p.bdy) : null);
     shakeFrom = instant ? (e?.p.shake ?? 0) : shakeNow();
@@ -989,11 +1002,7 @@ export function mountLive(svg: SVGSVGElement, name: string, opts: LiveOptions = 
     shakeAt = clock;
     exprUntil = instant ? 0 : clock + EXPRESSION_MORPH;
     shakeCurve = e ? MORPH_IN : MORPH_OUT;
-    const fill = e?.tint ? tint.head! : restingFill;
-    put(svg, "--mo-head", fill);
-    put(svg, "--mo-eye", tint.eye!);
-    put(bodyG, "fill", fill);
-    put(eyesG, "fill", tint.eye!);
+    paintExpression(e);
     if (reduced) still();
     else if (instant) {
       tl.express(exprPose, -1);
